@@ -37,13 +37,13 @@ variable "ssh_become" {
 
 variable "conn3x_ui_version" {
   type        = string
-  default     = "0.4.1"
+  default     = "0.5.0"
   nullable    = false
   description = "conn3x-ui release to install, without the leading v. Null means the default."
 
   validation {
     condition     = can(regex("^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.]+)?$", var.conn3x_ui_version))
-    error_message = "conn3x_ui_version is a release number without the leading v, such as \"0.4.1\"."
+    error_message = "conn3x_ui_version is a release number without the leading v, such as \"0.5.0\"."
   }
 }
 
@@ -52,8 +52,8 @@ variable "conn3x_ui_checksums" {
   nullable    = false
   description = "SHA-256 of the conn3x-ui release archive for each architecture, from the release's checksums.txt. Change these with conn3x_ui_version. Null means the default."
   default = {
-    amd64 = "4a012a9ffe35f1a0b717bd569f85c39a3e235bbfb9d923b549627bb880c1827c"
-    arm64 = "535b5b30f4559340b8ad05c3c730ce92231a9862c71c204380d3ad6e0f0616a8"
+    amd64 = "d27259ea97aeb9e5a5def4c4a3add2bed9dfa8e22b1359d75be619c1cd1032da"
+    arm64 = "ca718a88c5a791e02dd98beca96abd27d51806614fc0ae4188b23e6969f6078d"
   }
 }
 
