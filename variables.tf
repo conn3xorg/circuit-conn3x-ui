@@ -59,13 +59,13 @@ variable "conn3x_ui_checksums" {
 
 variable "conn3x_version" {
   type        = string
-  default     = "0.51.0"
+  default     = "0.52.0"
   nullable    = false
   description = "Conn3x release the UI runs plans and applies with, without the leading v. A project can name another binary. Null means the default."
 
   validation {
     condition     = can(regex("^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.]+)?$", var.conn3x_version))
-    error_message = "conn3x_version is a release number without the leading v, such as \"0.51.0\"."
+    error_message = "conn3x_version is a release number without the leading v, such as \"0.52.0\"."
   }
 }
 
@@ -74,8 +74,8 @@ variable "conn3x_checksums" {
   nullable    = false
   description = "SHA-256 of the conn3x release archive for each architecture, from the release's checksums.txt. Change these with conn3x_version. Null means the default."
   default = {
-    amd64 = "b132b2969eacb6baf7546e9e2dc1b9664ccef6238d31f1286f81090641b73719"
-    arm64 = "eed466fcb3bd63277dc5be301326e6d19e101923eb277d146e98f27679c30a0a"
+    amd64 = "df94c01a83133baba13c9ab8170d5f0b37c40648b5679caa23dd5e46d0966dba"
+    arm64 = "30baeb536afeb1a34db660d0e1e24f750491103c4a8cc1ff2979ce15ee9ff583"
   }
 }
 
