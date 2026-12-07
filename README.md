@@ -45,7 +45,7 @@ On each host, in order:
 2. Creates the `conn3x-ui` system user, with home `/var/lib/conn3x-ui` and no login shell.
 3. Makes `/var/lib/conn3x-ui` (`0700`, the UI's user only) for the database, saved plans and run credentials, and `/etc/conn3x-ui` (`0750`, root and the UI's group).
 4. Downloads the `conn3x-ui` and `conn3x` release archives for the host's architecture into `/opt/conn3x-ui`. If a checksum doesn't match, the apply fails and nothing is unpacked.
-5. Unpacks each into a directory of its own, such as `/opt/conn3x-ui/conn3x-ui-0.7.0/`.
+5. Unpacks each into a directory of its own, such as `/opt/conn3x-ui/conn3x-ui-0.8.0/`.
 6. Makes the credentials key, `/etc/conn3x-ui/key` (`0640`, root and the UI's group), from `/dev/urandom`, if there isn't one. It's made once and never replaced by the circuit.
 7. Writes `/etc/systemd/system/conn3x-ui.service`, and restarts the UI when the file changes. A project's `conn3x` binary, the default, is the pinned release, through the unit's `PATH`.
 8. Starts the UI now and at boot.
@@ -69,15 +69,17 @@ module "conn3x_ui" {
   source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.1.40"
 
   hosts             = { ops1 = "203.0.113.20" }
-  conn3x_ui_version = "0.7.0"
+  conn3x_ui_version = "0.8.0"
   conn3x_ui_checksums = {
-    amd64 = "23d37edc5adff4295f3b85fb000d54c7f7baf67ffbbf4bf35c423c6d16887894"
-    arm64 = "34aa7f08a7ba6c7f3258c6f33274fdaa1cb438ed9ec3d92cd0b02d9d72d3b26a"
+    amd64 = "9175983364f77c05e61add75812dea58785e3f82742174ee3d720d380e82840a"
+    arm64 = "53b037a50fb8168e7679ad3189b87c9aac0947cfd980165ccf7acaf8572ae4a3"
   }
 }
 ```
 
 `conn3x_version` and `conn3x_checksums` work the same way. The new release unpacks beside the old one, the unit file points at it, and the handler restarts the UI. The old directory stays until you remove it.
+
+From 0.7.0, conn3x-ui 0.8.0 has one database migration (23). It runs once when the UI starts, so the handler's restart applies it. It adds a signature scheme to each event rule, with every existing rule keeping the conn3x-ui scheme. Back up `/var/lib/conn3x-ui` before you move to it.
 
 From 0.6.1, conn3x-ui 0.7.0 has one database migration (22). It runs once when the UI starts, so the handler's restart applies it, and fills a counts table from your existing runs, so on a very large store the first start takes a second or two longer. Back up `/var/lib/conn3x-ui` before you move to it.
 
@@ -112,8 +114,8 @@ Put the secret in `/etc/conn3x-ui/oidc-secret`, readable by the `conn3x-ui` grou
 | `ssh_private_key_file` | string | `null` | Path to a private key. When null, Conn3x uses the SSH agent. |
 | `ssh_known_hosts_file` | string | `null` | known_hosts file to check host keys against. When null, `~/.ssh/known_hosts`. |
 | `ssh_become` | bool | `false` | Run commands as root through sudo. Set it when `ssh_user` isn't root. |
-| `conn3x_ui_version` | string | `"0.7.0"` | conn3x-ui release to install, without the leading `v`. |
-| `conn3x_ui_checksums` | map(string) | The 0.7.0 checksums | SHA-256 of the conn3x-ui archive for `amd64` and `arm64`. |
+| `conn3x_ui_version` | string | `"0.8.0"` | conn3x-ui release to install, without the leading `v`. |
+| `conn3x_ui_checksums` | map(string) | The 0.8.0 checksums | SHA-256 of the conn3x-ui archive for `amd64` and `arm64`. |
 | `conn3x_version` | string | `"0.53.0"` | Conn3x release the UI runs, without the leading `v`. A project can name another binary. |
 | `conn3x_checksums` | map(string) | The 0.53.0 checksums | SHA-256 of the conn3x archive for `amd64` and `arm64`. |
 | `listen` | string | `"127.0.0.1:8080"` | Address the UI listens on. Keep it on loopback behind a TLS proxy. |
