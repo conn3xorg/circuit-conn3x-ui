@@ -45,7 +45,7 @@ On each host, in order:
 2. Creates the `conn3x-ui` system user, with home `/var/lib/conn3x-ui` and no login shell.
 3. Makes `/var/lib/conn3x-ui` (`0700`, the UI's user only) for the database, saved plans and run credentials, and `/etc/conn3x-ui` (`0750`, root and the UI's group).
 4. Downloads the `conn3x-ui` and `conn3x` release archives for the host's architecture into `/opt/conn3x-ui`. If a checksum doesn't match, the apply fails and nothing is unpacked.
-5. Unpacks each into a directory of its own, such as `/opt/conn3x-ui/conn3x-ui-0.11.0/`.
+5. Unpacks each into a directory of its own, such as `/opt/conn3x-ui/conn3x-ui-0.12.0/`.
 6. Makes the credentials key, `/etc/conn3x-ui/key` (`0640`, root and the UI's group), from `/dev/urandom`, if there isn't one. It's made once and never replaced by the circuit.
 7. Writes `/etc/systemd/system/conn3x-ui.service`, and restarts the UI when the file changes. A project's `conn3x` binary, the default, is the pinned release, through the unit's `PATH`.
 8. Starts the UI now and at boot.
@@ -69,15 +69,17 @@ module "conn3x_ui" {
   source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.3.0"
 
   hosts             = { ops1 = "203.0.113.20" }
-  conn3x_ui_version = "0.11.0"
+  conn3x_ui_version = "0.12.0"
   conn3x_ui_checksums = {
-    amd64 = "9c28bae5bd8716261cc3184d671a727a34457c33d40ce4640c856cd8591658ac"
-    arm64 = "aee69b415027ed95c4bd35543f778665a5b11c79b17140ef10f7980fdbfc27e7"
+    amd64 = "3a2900ba579e31b32baef82905af57e0128613bed9bd91867a4c7154e651a7f1"
+    arm64 = "a09ab44e51acc73ea7418d2551ed048cdc57e094d43f8b2beda8df0ff0a73839"
   }
 }
 ```
 
 `conn3x_version` and `conn3x_checksums` work the same way. The new release unpacks beside the old one, the unit file points at it, and the handler restarts the UI. The old directory stays until you remove it.
+
+From 0.11.0, conn3x-ui 0.12.0 has no database migration, and signed-in users stay signed in. The default Conn3x moves from 0.59.0 to 0.62.1, and two of its changes can alter what a run finds on the host. A step that runs as root now gets a fixed system `PATH`, so a tool under `/opt` needs its full path or a `PATH` in the step's `environment`. A step with `user` starts from a clean environment, as Ansible's `become_user` does. The [v0.62.0 notes](https://github.com/conn3xorg/conn3x/releases/tag/v0.62.0) list both in full.
 
 From 0.10.0, conn3x-ui 0.11.0 has one database migration: 26 on SQLite, 5 on PostgreSQL. It runs once when the UI starts, so the handler's restart applies it. It adds an index so the reaper can find unfinished runs without reading every run, and changes no data. Back up `/var/lib/conn3x-ui` before you move to it.
 
@@ -126,10 +128,10 @@ Put the secret in `/etc/conn3x-ui/oidc-secret`, readable by the `conn3x-ui` grou
 | `ssh_private_key_file` | string | `null` | Path to a private key. When null, Conn3x uses the SSH agent. |
 | `ssh_known_hosts_file` | string | `null` | known_hosts file to check host keys against. When null, `~/.ssh/known_hosts`. |
 | `ssh_become` | bool | `false` | Run commands as root through sudo. Set it when `ssh_user` isn't root. |
-| `conn3x_ui_version` | string | `"0.11.0"` | conn3x-ui release to install, without the leading `v`. |
-| `conn3x_ui_checksums` | map(string) | The 0.11.0 checksums | SHA-256 of the conn3x-ui archive for `amd64` and `arm64`. |
-| `conn3x_version` | string | `"0.59.0"` | Conn3x release the UI runs, without the leading `v`. A project can name another binary. |
-| `conn3x_checksums` | map(string) | The 0.59.0 checksums | SHA-256 of the conn3x archive for `amd64` and `arm64`. |
+| `conn3x_ui_version` | string | `"0.12.0"` | conn3x-ui release to install, without the leading `v`. |
+| `conn3x_ui_checksums` | map(string) | The 0.12.0 checksums | SHA-256 of the conn3x-ui archive for `amd64` and `arm64`. |
+| `conn3x_version` | string | `"0.62.1"` | Conn3x release the UI runs, without the leading `v`. A project can name another binary. |
+| `conn3x_checksums` | map(string) | The 0.62.1 checksums | SHA-256 of the conn3x archive for `amd64` and `arm64`. |
 | `listen` | string | `"127.0.0.1:8080"` | Address the UI listens on. Keep it on loopback behind a TLS proxy. |
 | `extra_args` | list(string) | `[]` | More flags for `conn3x-ui serve`, such as the `-oidc-*` ones. Each one is passed as a single argument, as written. |
 
