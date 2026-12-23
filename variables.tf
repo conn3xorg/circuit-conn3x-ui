@@ -37,7 +37,7 @@ variable "ssh_become" {
 
 variable "conn3x_ui_version" {
   type        = string
-  default     = "0.12.0"
+  default     = "0.12.1"
   nullable    = false
   description = "conn3x-ui release to install, without the leading v. Null means the default."
 
@@ -52,14 +52,14 @@ variable "conn3x_ui_checksums" {
   nullable    = false
   description = "SHA-256 of the conn3x-ui release archive for each architecture, from the release's checksums.txt. Change these with conn3x_ui_version. Null means the default."
   default = {
-    amd64 = "3a2900ba579e31b32baef82905af57e0128613bed9bd91867a4c7154e651a7f1"
-    arm64 = "a09ab44e51acc73ea7418d2551ed048cdc57e094d43f8b2beda8df0ff0a73839"
+    amd64 = "dea400322f19954b3364c7dfa7cc168bc3d97d095de91981df9ef741c9ffba0e"
+    arm64 = "c5a0c28a7ff389529940ac5e83c713939a6384c499c391ba2aba2f658359f47b"
   }
 }
 
 variable "conn3x_version" {
   type        = string
-  default     = "0.62.1"
+  default     = "0.63.0"
   nullable    = false
   description = "Conn3x release the UI runs plans and applies with, without the leading v. A project can name another binary. Null means the default."
 
@@ -74,8 +74,8 @@ variable "conn3x_checksums" {
   nullable    = false
   description = "SHA-256 of the conn3x release archive for each architecture, from the release's checksums.txt. Change these with conn3x_version. Null means the default."
   default = {
-    amd64 = "47039ebeb5ee8273f99b702ab209a695c538e963e4b314d22a7a1227513aaaff"
-    arm64 = "a5c198b7cd9b0d31d1c2a95b5aa743efedc8464ca05c1c6b405fa5144fdfe7e0"
+    amd64 = "4e3419de99ce8f594e63364ddd6aa2026650ec89c83904da551191a306d1630e"
+    arm64 = "153fad3bbf52fcf314ed53b2b779f47740a45723c0410802727e153ae327c549"
   }
 }
 
