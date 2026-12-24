@@ -45,7 +45,7 @@ On each host, in order:
 2. Creates the `conn3x-ui` system user, with home `/var/lib/conn3x-ui` and no login shell.
 3. Makes `/var/lib/conn3x-ui` (`0700`, the UI's user only) for the database, saved plans and run credentials, and `/etc/conn3x-ui` (`0750`, root and the UI's group).
 4. Downloads the `conn3x-ui` and `conn3x` release archives for the host's architecture into `/opt/conn3x-ui`. If a checksum doesn't match, the apply fails and nothing is unpacked.
-5. Unpacks each into a directory of its own, such as `/opt/conn3x-ui/conn3x-ui-0.13.0/`.
+5. Unpacks each into a directory of its own, such as `/opt/conn3x-ui/conn3x-ui-0.13.1/`.
 6. Makes the credentials key, `/etc/conn3x-ui/key` (`0640`, root and the UI's group), from `/dev/urandom`, if there isn't one. It's made once and never replaced by the circuit.
 7. Writes `/etc/systemd/system/conn3x-ui.service`, and restarts the UI when the file changes. A project's `conn3x` binary, the default, is the pinned release, through the unit's `PATH`.
 8. Starts the UI now and at boot.
@@ -69,15 +69,17 @@ module "conn3x_ui" {
   source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.5.1"
 
   hosts             = { ops1 = "203.0.113.20" }
-  conn3x_ui_version = "0.13.0"
+  conn3x_ui_version = "0.13.1"
   conn3x_ui_checksums = {
-    amd64 = "339523d7d6d2bd4f29b91c7c8c2e55273e4dac37528a901eafd92b5a314eeae9"
-    arm64 = "dcb912749a1d18fc21801b5e89e4198a6c84de29d74404b491b8ec8d87fd19f9"
+    amd64 = "951fb17e953963f4e4d94bb0190920ee859cbc874d148aa758e1d8ef5f1a3b1b"
+    arm64 = "f4e40f7378c93cccf054819b8a62bafe61a880f84edc8b52e85cac8d66051735"
   }
 }
 ```
 
 `conn3x_version` and `conn3x_checksums` work the same way. The new release unpacks beside the old one, the unit file points at it, and the handler restarts the UI. The old directory stays until you remove it.
+
+From 0.13.0, conn3x-ui 0.13.1 has two security fixes, and both reach the upgrade. Over TLS, or with an `https://` `-public-url`, the cookies now carry the `__Host-` prefix and the old ones are ignored, so everyone signs in once more. Browse with the https URL too, because some browsers won't store those cookies over plain `http://localhost`. IDs are never reused now, which on SQLite means a one-off migration on the first start: it copies the users, projects, runs, event rules and API tokens tables. Back up `/var/lib/conn3x-ui` first. A big store pauses briefly, it needs free disk space about the size of those tables, and the file doesn't shrink afterwards. If a row points at one that no longer exists, the upgrade stops and leaves the store at the old version. The error gives the `sqlite3` (3.38 or later) command that fixes the row: back up, run it, and start the UI again. PostgreSQL needs no migration. The [v0.13.1 notes](https://github.com/conn3xorg/conn3x-ui/releases/tag/v0.13.1) have the details.
 
 From 0.12.2, conn3x-ui 0.13.0 changes what Cancel does. The steps already running now finish, nothing new starts, and what finished is saved, so a cancelled run can take as long as its slowest step, up to 11 minutes. If you can't wait, the new Stop now button kills the running steps at once and still saves every step that finished. Conn3x stays at 0.64.0. SQLite needs no migration. On a shared PostgreSQL database, migration 6 adds a `stop_now` column to `run_cancels`, and instances already running 0.12.x keep working while you roll the upgrade out. But a 0.12.x instance won't start against the new schema, so one that restarts mid-rollout stays down until you upgrade it, and you can't roll back to 0.12.x once the first 0.13.0 instance has started. Upgrade every instance before you rely on Stop now, though: an older one ignores it and kills its run 30 seconds after Cancel. Signed-in users stay signed in. From v0.5.1 of this circuit, a `systemctl stop` or restart goes through the UI's graceful shutdown, the way Ctrl-C does: the unit sends the UI SIGINT and gives it 60 seconds, so its runs get Stop now and their state is saved. Before v0.5.1, systemd's SIGTERM skipped it (#107). The [v0.13.0 notes](https://github.com/conn3xorg/conn3x-ui/releases/tag/v0.13.0) have the details.
 
@@ -134,8 +136,8 @@ Put the secret in `/etc/conn3x-ui/oidc-secret`, readable by the `conn3x-ui` grou
 | `ssh_private_key_file` | string | `null` | Path to a private key. When null, Conn3x uses the SSH agent. |
 | `ssh_known_hosts_file` | string | `null` | known_hosts file to check host keys against. When null, `~/.ssh/known_hosts`. |
 | `ssh_become` | bool | `false` | Run commands as root through sudo. Set it when `ssh_user` isn't root. |
-| `conn3x_ui_version` | string | `"0.13.0"` | conn3x-ui release to install, without the leading `v`. |
-| `conn3x_ui_checksums` | map(string) | The 0.13.0 checksums | SHA-256 of the conn3x-ui archive for `amd64` and `arm64`. |
+| `conn3x_ui_version` | string | `"0.13.1"` | conn3x-ui release to install, without the leading `v`. |
+| `conn3x_ui_checksums` | map(string) | The 0.13.1 checksums | SHA-256 of the conn3x-ui archive for `amd64` and `arm64`. |
 | `conn3x_version` | string | `"0.64.0"` | Conn3x release the UI runs, without the leading `v`. A project can name another binary. |
 | `conn3x_checksums` | map(string) | The 0.64.0 checksums | SHA-256 of the conn3x archive for `amd64` and `arm64`. |
 | `listen` | string | `"127.0.0.1:8080"` | Address the UI listens on. Keep it on loopback behind a TLS proxy. |
