@@ -84,8 +84,16 @@ jobs:
           podman exec circuit-conn3x-ui sh -c 'test "$(stat -c %a /etc/conn3x-ui/key)" = 640'
           want=$(sed -n '/variable "conn3x_version"/,/}/s/^ *default *= *"\(.*\)"/\1/p' variables.tf)
           podman exec circuit-conn3x-ui runuser -u conn3x-ui -- env PATH="/opt/conn3x-ui/conn3x-$want:/usr/bin:/bin" conn3x version | grep -F "Conn3x v$want"
+          # A stop goes through the UI's graceful shutdown, as Ctrl-C does (#107):
+          # the UI handles the SIGINT and exits before the timeout.
+          podman exec circuit-conn3x-ui systemctl show -p KillSignal,KillMode,TimeoutStopUSec conn3x-ui > stop.txt
+          cat stop.txt
+          grep -qx 'KillSignal=2' stop.txt
+          grep -qx 'KillMode=mixed' stop.txt
+          grep -qx 'TimeoutStopUSec=1min' stop.txt
           podman exec circuit-conn3x-ui systemctl restart conn3x-ui
           check
+          podman exec circuit-conn3x-ui sh -c '! journalctl -u conn3x-ui --no-pager | grep -iE "timed out|status=2/INT"'
       # A fresh host gets the previous release, then the circuit's own pin is
       # applied over it, the way someone raises conn3x_ui_version. The UI
       # keeps its database and key across the restart.

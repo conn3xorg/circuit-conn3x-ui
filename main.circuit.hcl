@@ -146,7 +146,10 @@ circuit "conn3x_ui" {
     }
   }
 
-  # A project's "conn3x" runs the release above, through PATH.
+  # A project's "conn3x" runs the release above, through PATH. A stop or
+  # restart sends SIGINT to the UI alone, as Ctrl-C does: it interrupts its
+  # runs' conn3x twice, which kills them 30 s later if they're still going,
+  # and saves the state. Only what's left at the timeout is killed.
   step "unit" {
     file {
       path    = "/etc/systemd/system/conn3x-ui.service"
@@ -163,6 +166,9 @@ circuit "conn3x_ui" {
         Environment=HOME=/var/lib/conn3x-ui
         ExecStart=${local.ui_dir}/conn3x-ui serve ${local.flags}
         Restart=on-failure
+        KillSignal=SIGINT
+        KillMode=mixed
+        TimeoutStopSec=60s
         NoNewPrivileges=true
         ProtectSystem=strict
         ProtectHome=true
