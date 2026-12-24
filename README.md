@@ -45,7 +45,7 @@ On each host, in order:
 2. Creates the `conn3x-ui` system user, with home `/var/lib/conn3x-ui` and no login shell.
 3. Makes `/var/lib/conn3x-ui` (`0700`, the UI's user only) for the database, saved plans and run credentials, and `/etc/conn3x-ui` (`0750`, root and the UI's group).
 4. Downloads the `conn3x-ui` and `conn3x` release archives for the host's architecture into `/opt/conn3x-ui`. If a checksum doesn't match, the apply fails and nothing is unpacked.
-5. Unpacks each into a directory of its own, such as `/opt/conn3x-ui/conn3x-ui-0.12.2/`.
+5. Unpacks each into a directory of its own, such as `/opt/conn3x-ui/conn3x-ui-0.13.0/`.
 6. Makes the credentials key, `/etc/conn3x-ui/key` (`0640`, root and the UI's group), from `/dev/urandom`, if there isn't one. It's made once and never replaced by the circuit.
 7. Writes `/etc/systemd/system/conn3x-ui.service`, and restarts the UI when the file changes. A project's `conn3x` binary, the default, is the pinned release, through the unit's `PATH`.
 8. Starts the UI now and at boot.
@@ -69,15 +69,17 @@ module "conn3x_ui" {
   source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.4.2"
 
   hosts             = { ops1 = "203.0.113.20" }
-  conn3x_ui_version = "0.12.2"
+  conn3x_ui_version = "0.13.0"
   conn3x_ui_checksums = {
-    amd64 = "f7290718c4f2ef3f7667267751ab275e2fd1a5af23fc99413cc96cc8b30f030b"
-    arm64 = "9abe93c17e4106677337fb9b4550e8894bd7c850f6c0d1480ac9ec0e9c7c4686"
+    amd64 = "339523d7d6d2bd4f29b91c7c8c2e55273e4dac37528a901eafd92b5a314eeae9"
+    arm64 = "dcb912749a1d18fc21801b5e89e4198a6c84de29d74404b491b8ec8d87fd19f9"
   }
 }
 ```
 
 `conn3x_version` and `conn3x_checksums` work the same way. The new release unpacks beside the old one, the unit file points at it, and the handler restarts the UI. The old directory stays until you remove it.
+
+From 0.12.2, conn3x-ui 0.13.0 changes what Cancel does. The steps already running now finish, nothing new starts, and what finished is saved, so a cancelled run can take as long as its slowest step, up to 11 minutes. If you can't wait, the new Stop now button kills the running steps at once and still saves every step that finished. Conn3x stays at 0.64.0. SQLite needs no migration. On a shared PostgreSQL database, migration 6 adds a `stop_now` column to `run_cancels`, and instances already running 0.12.x keep working while you roll the upgrade out. But a 0.12.x instance won't start against the new schema, so one that restarts mid-rollout stays down until you upgrade it, and you can't roll back to 0.12.x once the first 0.13.0 instance has started. Upgrade every instance before you rely on Stop now, though: an older one ignores it and kills its run 30 seconds after Cancel. Signed-in users stay signed in. One gap is left: `systemctl stop` sends SIGTERM, which still skips the UI's graceful shutdown (#107). The [v0.13.0 notes](https://github.com/conn3xorg/conn3x-ui/releases/tag/v0.13.0) have the details.
 
 From 0.12.1, conn3x-ui 0.12.2 has no database migration, and signed-in users stay signed in. The default Conn3x moves from 0.63.0 to 0.64.0, so a run killed mid-write no longer leaves a project's `terraform.tfstate` empty. Each state write now puts a full copy beside the state file first, and two of the changes can show up in a UI run. If a project's state file is intact but a newer copy sits beside it, the run stops and names both files, with a `cp` line to use the copy and an `rm` line to keep the state you have. And `terraform.tfstate.backup` is now mode `0600`, so if a project's state is shared through a group, give the group access again after a run. The first Ctrl-C of a `conn3x apply` now lets running steps finish, but Cancel in the UI still stops a run 30 seconds after it asks. The [v0.64.0 notes](https://github.com/conn3xorg/conn3x/releases/tag/v0.64.0) have the details.
 
@@ -132,8 +134,8 @@ Put the secret in `/etc/conn3x-ui/oidc-secret`, readable by the `conn3x-ui` grou
 | `ssh_private_key_file` | string | `null` | Path to a private key. When null, Conn3x uses the SSH agent. |
 | `ssh_known_hosts_file` | string | `null` | known_hosts file to check host keys against. When null, `~/.ssh/known_hosts`. |
 | `ssh_become` | bool | `false` | Run commands as root through sudo. Set it when `ssh_user` isn't root. |
-| `conn3x_ui_version` | string | `"0.12.2"` | conn3x-ui release to install, without the leading `v`. |
-| `conn3x_ui_checksums` | map(string) | The 0.12.2 checksums | SHA-256 of the conn3x-ui archive for `amd64` and `arm64`. |
+| `conn3x_ui_version` | string | `"0.13.0"` | conn3x-ui release to install, without the leading `v`. |
+| `conn3x_ui_checksums` | map(string) | The 0.13.0 checksums | SHA-256 of the conn3x-ui archive for `amd64` and `arm64`. |
 | `conn3x_version` | string | `"0.64.0"` | Conn3x release the UI runs, without the leading `v`. A project can name another binary. |
 | `conn3x_checksums` | map(string) | The 0.64.0 checksums | SHA-256 of the conn3x archive for `amd64` and `arm64`. |
 | `listen` | string | `"127.0.0.1:8080"` | Address the UI listens on. Keep it on loopback behind a TLS proxy. |

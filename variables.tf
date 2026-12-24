@@ -37,7 +37,7 @@ variable "ssh_become" {
 
 variable "conn3x_ui_version" {
   type        = string
-  default     = "0.12.2"
+  default     = "0.13.0"
   nullable    = false
   description = "conn3x-ui release to install, without the leading v. Null means the default."
 
@@ -52,8 +52,8 @@ variable "conn3x_ui_checksums" {
   nullable    = false
   description = "SHA-256 of the conn3x-ui release archive for each architecture, from the release's checksums.txt. Change these with conn3x_ui_version. Null means the default."
   default = {
-    amd64 = "f7290718c4f2ef3f7667267751ab275e2fd1a5af23fc99413cc96cc8b30f030b"
-    arm64 = "9abe93c17e4106677337fb9b4550e8894bd7c850f6c0d1480ac9ec0e9c7c4686"
+    amd64 = "339523d7d6d2bd4f29b91c7c8c2e55273e4dac37528a901eafd92b5a314eeae9"
+    arm64 = "dcb912749a1d18fc21801b5e89e4198a6c84de29d74404b491b8ec8d87fd19f9"
   }
 }
 
