@@ -45,7 +45,7 @@ On each host, in order:
 2. Creates the `conn3x-ui` system user, with home `/var/lib/conn3x-ui` and no login shell.
 3. Makes `/var/lib/conn3x-ui` (`0700`, the UI's user only) for the database, saved plans and run credentials, and `/etc/conn3x-ui` (`0750`, root and the UI's group).
 4. Downloads the `conn3x-ui` and `conn3x` release archives for the host's architecture into `/opt/conn3x-ui`. If a checksum doesn't match, the apply fails and nothing is unpacked.
-5. Unpacks each into a directory of its own, such as `/opt/conn3x-ui/conn3x-ui-0.13.8/`.
+5. Unpacks each into a directory of its own, such as `/opt/conn3x-ui/conn3x-ui-0.13.9/`.
 6. Makes the credentials key, `/etc/conn3x-ui/key` (`0640`, root and the UI's group), from `/dev/urandom`, if there isn't one. It's made once and never replaced by the circuit.
 7. Writes `/etc/systemd/system/conn3x-ui.service`, and restarts the UI when the file changes. A project's `conn3x` binary, the default, is the pinned release, through the unit's `PATH`.
 8. Starts the UI now and at boot.
@@ -69,15 +69,17 @@ module "conn3x_ui" {
   source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.5.9"
 
   hosts             = { ops1 = "203.0.113.20" }
-  conn3x_ui_version = "0.13.8"
+  conn3x_ui_version = "0.13.9"
   conn3x_ui_checksums = {
-    amd64 = "81e183d8540988981f709785a04cdfdc94e75142751f0ae3c0a288483f4d5645"
-    arm64 = "f0101561e6126e0f58444574c85d55bbd608665a3bdf50ee8f9cfcc0786e4c56"
+    amd64 = "b0e9c571dcc94ef68a9fdd78526c7a47c1989b81261f1ffabb00383d5aee0815"
+    arm64 = "a60cb4512add7c45eebecfa53141a7bc03e63ab4fe662a60ed1de7acb3fdbe10"
   }
 }
 ```
 
 `conn3x_version` and `conn3x_checksums` work the same way. The new release unpacks beside the old one, the unit file points at it, and the handler restarts the UI. The old directory stays until you remove it.
+
+From 0.13.8, conn3x-ui 0.13.9 has no database migration, and signed-in users stay signed in. Nothing in the UI itself changed: its image ships Conn3x v0.68.0, and the default Conn3x here moves from 0.67.0 to 0.68.0 with it. A UI run plans and applies exactly as before. If you run `conn3x convert ansible` with the pinned binary, big roles with thousands of references in a path or task argument convert in seconds, with output byte-identical to 0.67.0. The [v0.68.0 notes](https://github.com/conn3xorg/conn3x/releases/tag/v0.68.0) have the details.
 
 From 0.13.7, conn3x-ui 0.13.8 has no database migration, and signed-in users stay signed in. Nothing in the UI itself changed: its image ships Conn3x v0.67.0, and the default Conn3x here moves from 0.66.0 to 0.67.0 with it. In a UI run, a hung `apt-get update` in the `pkg` module now stops after 600 s instead of holding the run. If you run `conn3x convert ansible` with the pinned binary, big roles convert much faster: defaults and `set_fact` chains that took minutes, or never finished, now take seconds, and a value that expands past 64 MiB in a role is left for review with a TODO saying why. The [v0.67.0 notes](https://github.com/conn3xorg/conn3x/releases/tag/v0.67.0) have the details.
 
@@ -150,10 +152,10 @@ Put the secret in `/etc/conn3x-ui/oidc-secret`, readable by the `conn3x-ui` grou
 | `ssh_private_key_file` | string | `null` | Path to a private key. When null, Conn3x uses the SSH agent. |
 | `ssh_known_hosts_file` | string | `null` | known_hosts file to check host keys against. When null, `~/.ssh/known_hosts`. |
 | `ssh_become` | bool | `false` | Run commands as root through sudo. Set it when `ssh_user` isn't root. |
-| `conn3x_ui_version` | string | `"0.13.8"` | conn3x-ui release to install, without the leading `v`. |
-| `conn3x_ui_checksums` | map(string) | The 0.13.8 checksums | SHA-256 of the conn3x-ui archive for `amd64` and `arm64`. |
-| `conn3x_version` | string | `"0.67.0"` | Conn3x release the UI runs, without the leading `v`. A project can name another binary. |
-| `conn3x_checksums` | map(string) | The 0.67.0 checksums | SHA-256 of the conn3x archive for `amd64` and `arm64`. |
+| `conn3x_ui_version` | string | `"0.13.9"` | conn3x-ui release to install, without the leading `v`. |
+| `conn3x_ui_checksums` | map(string) | The 0.13.9 checksums | SHA-256 of the conn3x-ui archive for `amd64` and `arm64`. |
+| `conn3x_version` | string | `"0.68.0"` | Conn3x release the UI runs, without the leading `v`. A project can name another binary. |
+| `conn3x_checksums` | map(string) | The 0.68.0 checksums | SHA-256 of the conn3x archive for `amd64` and `arm64`. |
 | `listen` | string | `"127.0.0.1:8080"` | Address the UI listens on. Keep it on loopback behind a TLS proxy. |
 | `extra_args` | list(string) | `[]` | More flags for `conn3x-ui serve`, such as the `-oidc-*` ones. Each one is passed as a single argument, as written. |
 
